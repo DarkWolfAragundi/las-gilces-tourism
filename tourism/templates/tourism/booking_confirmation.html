@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmación de Reserva - Las Gilces{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Horizontal Ticket Style for Web with Security Patterns */
+    .ticket-strip {
+        background-color: #E0F7FA;
+        width: 100%;
+        max-width: 570px;
+        margin: 0 auto 20px auto;
+        padding: 10px;
+        border-radius: 5px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        border: 3px solid;
+        border-image: linear-gradient(135deg,
+                rgba(0, 100, 0, 0.4),
+                rgba(8, 145, 178, 0.4),
+                rgba(0, 100, 0, 0.4)) 1;
+        font-family: Helvetica, Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Security Watermark Background */
+    .ticket-strip::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image:
+            repeating-linear-gradient(45deg,
+                transparent,
+                transparent 10px,
+                rgba(0, 100, 0, 0.03) 10px,
+                rgba(0, 100, 0, 0.03) 11px),
+            repeating-linear-gradient(-45deg,
+                transparent,
+                transparent 10px,
+                rgba(8, 145, 178, 0.03) 10px,
+                rgba(8, 145, 178, 0.03) 11px);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* Watermark Text */
+    .ticket-strip::after {
+        content: 'LAS GILCES • TURISMO COMUNITARIO • LAS GILCES • TURISMO COMUNITARIO';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 0.7rem;
+        color: rgba(0, 100, 0, 0.05);
+        font-weight: bold;
+        white-space: nowrap;
+        letter-spacing: 3px;
+        pointer-events: none;
+        z-index: 1;
+        width: 200%;
+        text-align: center;
+    }
+
+    .ts-col-left {
+        width: 25%;
+        text-align: center;
+        border-right: 2px dashed rgba(0, 150, 136, 0.3);
+        padding-right: 10px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .ts-col-center {
+        width: 50%;
+        padding: 0 15px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .ts-col-right {
+        width: 25%;
+        text-align: center;
+        border-left: 2px dashed rgba(0, 150, 136, 0.3);
+        padding-left: 10px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .ts-brand-text {
+        font-size: 0.8rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-top: 5px;
+        color: #006400;
+        letter-spacing: 1px;
+    }
+
+    .ts-main-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #006400;
+        border-bottom: 2px solid #006400;
+        margin-bottom: 10px;
+        text-align: center;
+        padding-bottom: 3px;
+        letter-spacing: 0.5px;
+    }
+
+    .ts-label {
+        font-size: 0.6rem;
+        color: #666;
+        text-transform: uppercase;
+        margin-bottom: 1px;
+        letter-spacing: 0.3px;
+    }
+
+    .ts-value {
+        font-size: 0.9rem;
+        font-weight: bold;
+        color: #000;
+        margin-bottom: 8px;
+        line-height: 1.1;
+    }
+
+    .ts-qr-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .ts-qr-img {
+        width: 115px;
+        height: 115px;
+        border: 2px solid rgba(0, 100, 0, 0.2);
+        padding: 3px;
+        background: white;
+        border-radius: 3px;
+    }
+
+    .ts-ticket-id {
+        font-family: 'Courier New', monospace;
+        font-size: 0.65rem;
+        color: #006400;
+        font-weight: bold;
+        letter-spacing: 1.5px;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        transform: rotate(180deg);
+    }
+
+    .ts-security-text {
+        font-size: 0.5rem;
+        color: rgba(0, 100, 0, 0.5);
+        text-align: center;
+        margin-top: 5px;
+        letter-spacing: 0.3px;
+        font-weight: 600;
+    }
+
+    /* Print Styles - REFORZADO */
+    @media print {
+
+        /* Ocultar TODO por defecto */
+        body * {
+            visibility: hidden;
+        }
+
+        /* Ocultar explícitamente contenedores grandes */
+        header,
+        footer,
+        nav,
+        .page-header,
+        .btn,
+        .card-header,
+        .d-print-none {
+            display: none !important;
+        }
+
+        /* Hacer visible SOLO el boleto y su contenido */
+        #ticket-capture,
+        #ticket-capture * {
+            visibility: visible;
+        }
+
+        /* Posicionar el boleto para ocupar la hoja */
+        #ticket-capture {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            border: 2px solid #000 !important;
+            box-shadow: none !important;
+            /* Forzar impresión de colores de fondo */
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            background-color: #E0F7FA !important;
+        }
+
+        /* Asegurar que la tarjeta contenedora no estorbe */
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-success d-print-none">
+    <div class="container">
+        <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h1>¡Reserva Confirmada!</h1>
+        <p>Tu boleto ha sido generado exitosamente</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <!-- Ticket Preview Column -->
+            <div class="col-lg-12 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <h2 class="text-center mb-4 d-print-none">Tu Boleto</h2>
+
+                    <!-- Ticket Capture Area -->
+                    <div id="ticket-capture" class="ticket-strip">
+                        <!-- Left Column: Logo -->
+                        <div class="ts-col-left">
+                            {% load static %}
+                            <img src="{% static 'images/logo.png' %}" alt="Logo"
+                                style="width: 80px; height: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1));">
+                            <div class="ts-brand-text">Las Gilces</div>
+                            <div class="ts-security-text">BOLETO OFICIAL</div>
+                        </div>
+
+                        <!-- Center Column: Details -->
+                        <div class="ts-col-center">
+                            <div class="ts-main-title">TURISMO COMUNITARIO</div>
+
+                            <div class="ts-label">VISITANTE / GUEST</div>
+                            <div class="ts-value">{{ booking.get_full_name|truncatechars:30 }}</div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="ts-label">FECHA / DATE</div>
+                                    <div class="ts-value">{{ booking.start_date|date:"d/m/Y" }}</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="ts-label">PERSONAS</div>
+                                    <div class="ts-value">{{ booking.adults }} ADL / {{ booking.children }} NIÑ</div>
+                                </div>
+                            </div>
+
+                            <div class="ts-label">SERVICIO / SERVICE</div>
+                            <div class="ts-value" style="font-size: 0.8rem;">
+                                {% if booking.package %}
+                                {{ booking.package.name|truncatechars:40 }}
+                                {% elif booking.custom_services.first %}
+                                {{ booking.custom_services.first.name|truncatechars:40 }}
+                                {% else %}
+                                Reserva General
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Right Column: QR -->
+                        <div class="ts-col-right">
+                            <div class="ts-qr-container">
+                                {% if ticket.qr_code %}
+                                <img src="{{ ticket.qr_code.url }}" class="ts-qr-img" alt="QR Code">
+                                {% endif %}
+                                <div class="ts-ticket-id">{{ ticket.ticket_number }}</div>
+                            </div>
+                            <div class="ts-security-text">CÓDIGO QR</div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3 d-print-none">
+                        <button onclick="window.print()" class="btn btn-primary btn-lg">
+                            <i class="fas fa-print"></i> Imprimir Boleto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details & Actions Column -->
+            <div class="col-lg-12 d-print-none">
+                <div class="card mb-4">
+                    <h3>Detalles de la Reserva</h3>
+                    <div class="table-responsive">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <th width="30%">ID Reserva:</th>
+                                    <td>{{ booking.booking_id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ booking.email }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Participantes:</th>
+                                    <td>{{ booking.adults }} Adultos, {{ booking.children }} Niños</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Pagado:</th>
+                                    <td class="text-success fw-bold">${{ booking.total_price }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if booking.custom_services.all %}
+                    <hr>
+                    <h5>Servicios Incluidos:</h5>
+                    <ul class="list-unstyled">
+                        {% for service in booking.custom_services.all %}
+                        <li><i class="fas fa-check text-success me-2"></i> {{ service.name }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h3>Otras Opciones</h3>
+                    <div class="row g-2">
+                        <div class="col-md-12">
+                            <a href="{% url 'tourism:home' %}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-home"></i> Volver al Inicio
+                            </a>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <a href="https://wa.me/593123456789" class="btn btn-success btn-sm">
+                            <i class="fab fa-whatsapp"></i> Enviar a WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

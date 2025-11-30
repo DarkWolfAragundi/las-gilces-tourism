@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Reservar - Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Completa Tu Reserva</h1>
+        <p>Estás a un paso de tu aventura en Las Gilces</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="booking-grid">
+            <!-- Booking Form -->
+            <div class="booking-form-section">
+                <h2>Datos del Visitante</h2>
+                <form method="post" class="booking-form">
+                    {% csrf_token %}
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            {{ form.first_name.label_tag }}
+                            {{ form.first_name }}
+                        </div>
+                        <div class="form-group">
+                            {{ form.last_name.label_tag }}
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            {{ form.email.label_tag }}
+                            {{ form.email }}
+                        </div>
+                        <div class="form-group">
+                            {{ form.phone.label_tag }}
+                            {{ form.phone }}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            {{ form.identification_number.label_tag }}
+                            {{ form.identification_number }}
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                {{ form.start_date.label_tag }}
+                                {{ form.start_date }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.end_date.label_tag }}
+                                {{ form.end_date }}
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                {{ form.adults.label_tag }}
+                                {{ form.adults }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.children.label_tag }}
+                                {{ form.children }}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            {{ form.notes.label_tag }}
+                            {{ form.notes }}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fas fa-check-circle"></i>
+                            Confirmar Reserva
+                        </button>
+                </form>
+            </div>
+
+            <!-- Booking Summary -->
+            <div class="booking-summary">
+                <div class="summary-card">
+                    <h3>Resumen de Tu Reserva</h3>
+
+                    {% if selected_services %}
+                    <div class="summary-section">
+                        <h4>Servicios Seleccionados</h4>
+                        <ul class="services-list">
+                            {% for service in selected_services %}
+                            <li>
+                                <i class="fas fa-check"></i>
+                                {{ service.name }} - ${{ service.price }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <div class="summary-divider"></div>
+
+                    <div class="summary-total">
+                        <span>Total:</span>
+                        <span class="total-price">${{ total_price }}</span>
+                    </div>
+
+                    <div class="summary-note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Recibirás un boleto digital con código QR a tu email</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4>Qué incluye</h4>
+                    <ul class="included-list">
+                        <li><i class="fas fa-check"></i> Boleto digital con QR</li>
+                        <li><i class="fas fa-check"></i> Confirmación por email</li>
+                        <li><i class="fas fa-check"></i> Guías locales</li>
+                        <li><i class="fas fa-check"></i> Soporte WhatsApp</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .booking-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 3rem;
+        margin-top: 2rem;
+    }
+
+    .booking-form {
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: var(--shadow);
+    }
+
+    .booking-summary {
+        position: sticky;
+        top: 100px;
+    }
+
+    .included-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .included-list li {
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .included-list i {
+        color: var(--color-success);
+    }
+
+    @media (max-width: 768px) {
+        .booking-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-summary {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}

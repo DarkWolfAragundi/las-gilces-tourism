@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+
+{% block title %}Galería - Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Galería Multimedia</h1>
+        <p>Descubre la belleza de Las Gilces a través de nuestras imágenes</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Category Filter -->
+        <div class="category-filter">
+            <a href="{% url 'tourism:gallery' %}" class="filter-btn {% if not selected_category %}active{% endif %}">
+                <i class="fas fa-th"></i>
+                <span>Todas</span>
+            </a>
+            <a href="{% url 'tourism:gallery' %}?category=nature"
+                class="filter-btn {% if selected_category == 'nature' %}active{% endif %}">
+                <i class="fas fa-leaf"></i>
+                <span>Naturaleza</span>
+            </a>
+            <a href="{% url 'tourism:gallery' %}?category=activities"
+                class="filter-btn {% if selected_category == 'activities' %}active{% endif %}">
+                <i class="fas fa-hiking"></i>
+                <span>Actividades</span>
+            </a>
+            <a href="{% url 'tourism:gallery' %}?category=gastronomy"
+                class="filter-btn {% if selected_category == 'gastronomy' %}active{% endif %}">
+                <i class="fas fa-utensils"></i>
+                <span>Gastronomía</span>
+            </a>
+            <a href="{% url 'tourism:gallery' %}?category=community"
+                class="filter-btn {% if selected_category == 'community' %}active{% endif %}">
+                <i class="fas fa-users"></i>
+                <span>Comunidad</span>
+            </a>
+            <a href="{% url 'tourism:gallery' %}?category=lodging"
+                class="filter-btn {% if selected_category == 'lodging' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                <span>Alojamiento</span>
+            </a>
+            <a href="{% url 'tourism:gallery' %}?category=other"
+                class="filter-btn {% if selected_category == 'other' %}active{% endif %}">
+                <i class="fas fa-ellipsis-h"></i>
+                <span>Otro</span>
+            </a>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div class="gallery-grid">
+            {% for item in gallery_items %}
+            <div class="gallery-item">
+                {% if item.item_type == 'photo' and item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                <div class="gallery-overlay">
+                    <h4>{{ item.title }}</h4>
+                    {% if item.description %}
+                    <p class="gallery-description">{{ item.description }}</p>
+                    {% endif %}
+                </div>
+                {% elif item.item_type == 'video' and item.video_url %}
+                <div class="video-wrapper">
+                    <iframe src="{{ item.video_url }}" frameborder="0" allowfullscreen></iframe>
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-images"></i>
+                <p>No hay elementos en la galería aún.</p>
+                <p>Agrega fotos y videos desde el panel de administración.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if gallery_items.has_other_pages %}
+        <div class="pagination">
+            {% if gallery_items.has_previous %}
+            <a href="?page={{ gallery_items.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}"
+                class="btn btn-outline">Anterior</a>
+            {% endif %}
+
+            <span class="pagination-info">Página {{ gallery_items.number }} de {{ gallery_items.paginator.num_pages
+                }}</span>
+
+            {% if gallery_items.has_next %}
+            <a href="?page={{ gallery_items.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}"
+                class="btn btn-outline">Siguiente</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .category-filter {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 3rem;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .filter-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1.5rem 1rem;
+        background: white;
+        border: 2px solid var(--color-gray-200);
+        border-radius: var(--radius-xl);
+        color: var(--color-gray-700);
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .filter-btn i {
+        font-size: 2rem;
+        color: var(--color-gray-400);
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--color-primary);
+    }
+
+    .filter-btn:hover i {
+        color: var(--color-primary);
+        transform: scale(1.1);
+    }
+
+    .filter-btn.active {
+        background: linear-gradient(135deg, var(--color-ocean), var(--color-mangrove));
+        border-color: var(--color-ocean);
+        color: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    .filter-btn.active i {
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .gallery-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius-lg);
+        aspect-ratio: 4/3;
+        box-shadow: var(--shadow);
+        transition: transform 0.3s;
+    }
+
+    .gallery-item:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+
+    .gallery-item:hover img {
+        transform: scale(1.1);
+    }
+
+    /* OVERLAY MEJORADO - SIEMPRE VISIBLE CON TEXTO COMPLETO */
+    .gallery-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.75) 60%, transparent 100%);
+        color: white;
+        padding: 1rem 1.25rem 1rem;
+        transform: translateY(0);
+        transition: all 0.4s ease;
+        max-height: 50%;
+        overflow-y: auto;
+    }
+
+    .gallery-item:hover .gallery-overlay {
+        max-height: 75%;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.88) 100%);
+        padding-bottom: 1.5rem;
+    }
+
+    .gallery-overlay h4 {
+        color: white;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .gallery-overlay .gallery-description {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 0.85rem;
+        line-height: 1.6;
+        margin-bottom: 0;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .gallery-item:hover .gallery-description {
+        -webkit-line-clamp: unset;
+        display: block;
+    }
+
+    /* Scrollbar personalizado para el overlay */
+    .gallery-overlay::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .gallery-overlay::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+    }
+
+    .gallery-overlay::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.4);
+        border-radius: 2px;
+    }
+
+    .gallery-overlay::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.6);
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--color-gray-500);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .video-wrapper {
+        width: 100%;
+        height: 100%;
+    }
+
+    .video-wrapper iframe {
+        width: 100%;
+        height: 100%;
+    }
+
+    @media (max-width: 768px) {
+        .category-filter {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .gallery-overlay {
+            max-height: 40%;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            max-height: 65%;
+        }
+    }
+</style>
+{% endblock %}

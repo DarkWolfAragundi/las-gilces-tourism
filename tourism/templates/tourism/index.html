@@ -1,0 +1,571 @@
+{% extends 'base.html' %}
+
+{% block title %}Las Gilces - Turismo Comunitario entre Río y Mar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<style>
+    /* --- Hero Section --- */
+    .hero {
+        height: 100vh;
+        min-height: 700px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    /* Animated Background */
+    .hero-bg-animated {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('/static/images/hero-bg.jpg');
+        background-size: cover;
+        background-position: center;
+        z-index: 1;
+        animation: kenBurns 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes kenBurns {
+        0% {
+            transform: scale(1);
+        }
+
+        100% {
+            transform: scale(1.1);
+        }
+    }
+
+    /* Nature Overlay */
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(8, 145, 178, 0.3), rgba(5, 150, 105, 0.3));
+        z-index: 2;
+    }
+
+    /* Birds Animation */
+    .bird-container {
+        position: absolute;
+        top: 20%;
+        left: -10%;
+        z-index: 3;
+        transform: scale(0) translateX(-10vw);
+        animation: fly-right-one 15s linear infinite;
+    }
+
+    .bird-container--two {
+        top: 40%;
+        animation-duration: 18s;
+        animation-delay: 2s;
+    }
+
+    .bird-container--three {
+        top: 15%;
+        animation-duration: 12s;
+        animation-delay: 5s;
+    }
+
+    .bird {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath fill='%23ffffff' d='M22.5 12.5c0-1.5-1.5-3-3-3-2 0-3.5 1.5-4.5 3-.5.8-1.5 1.5-2.5 1.5s-2-.7-2.5-1.5c-1-1.5-2.5-3-4.5-3-1.5 0-3 1.5-3 3 0 1.5 1.5 3 3 3 2 0 3.5-1.5 4.5-3 .5-.8 1.5-1.5 2.5-1.5s2 .7 2.5 1.5c1 1.5 2.5 3 4.5 3 1.5 0 3-1.5 3-3z'/%3E%3C/svg%3E");
+        background-size: contain;
+        background-repeat: no-repeat;
+        width: 40px;
+        height: 40px;
+        animation: fly-cycle 1s steps(10) infinite;
+    }
+
+    @keyframes fly-right-one {
+        0% {
+            transform: translateX(-10vw) translateY(10vh) scale(0.5);
+        }
+
+        100% {
+            transform: translateX(110vw) translateY(-10vh) scale(0.5);
+        }
+    }
+
+    @keyframes fly-cycle {
+        0% {
+            transform: translateY(0);
+        }
+
+        100% {
+            transform: translateY(-5px);
+        }
+    }
+
+    .hero-glass {
+        position: relative;
+        z-index: 4;
+        text-align: center;
+        color: white;
+        max-width: 900px;
+        padding: 3rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    .hero-title {
+        font-size: 4rem;
+        font-weight: 900;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        letter-spacing: -1px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.75rem;
+        margin-bottom: 1.5rem;
+        font-weight: 300;
+        opacity: 0.95;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    /* --- Services Highlight --- */
+    .services-highlight {
+        background: var(--color-gray-50);
+        padding: 5rem 0;
+    }
+
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .highlight-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .highlight-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .highlight-img {
+        height: 250px;
+        overflow: hidden;
+    }
+
+    .highlight-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .highlight-card:hover .highlight-img img {
+        transform: scale(1.1);
+    }
+
+    .highlight-content {
+        padding: 1.5rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .highlight-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    /* --- CTA Banner --- */
+    .cta-banner {
+        background: linear-gradient(135deg, var(--color-ocean-dark), var(--color-mangrove-dark));
+        padding: 5rem 0;
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cta-content-wrapper {
+        position: relative;
+        z-index: 2;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    /* --- Gallery Styles (Swiper) --- */
+    .gallery-slider {
+        width: 100%;
+        padding: 40px 0 60px;
+        overflow: hidden;
+    }
+
+    .gallery-slide {
+        background-position: center;
+        background-size: cover;
+        width: 300px;
+        height: 450px;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        position: relative;
+        box-shadow: var(--shadow-md);
+    }
+
+    .gallery-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .gallery-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+        padding: 40px 20px 20px;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .gallery-slide:hover .gallery-overlay {
+        opacity: 1;
+    }
+
+    .swiper-pagination-bullet-active {
+        background: var(--color-primary) !important;
+    }
+
+    /* --- Blog Grid --- */
+    .blog-simple-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .blog-simple-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .blog-simple-img {
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .blog-simple-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .blog-simple-content {
+        padding: 1.5rem;
+    }
+
+    .blog-date {
+        font-size: 0.85rem;
+        color: var(--color-gray-500);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .blog-title {
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+    }
+
+    .blog-title a {
+        color: var(--color-gray-900);
+        transition: color 0.2s;
+    }
+
+    .blog-title a:hover {
+        color: var(--color-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-bg-animated"></div>
+
+    <!-- Birds Animation -->
+    <div class="bird-container bird-container--one">
+        <div class="bird"></div>
+    </div>
+    <div class="bird-container bird-container--two">
+        <div class="bird"></div>
+    </div>
+    <div class="bird-container bird-container--three">
+        <div class="bird"></div>
+    </div>
+
+    <div class="hero-glass">
+        <h1 class="hero-title">Las Gilces</h1>
+        <p class="hero-subtitle">Donde el río abraza al mar</p>
+        <p style="color: rgba(255,255,255,0.95); margin-bottom: 2.5rem; font-size: 1.2rem; line-height: 1.8;">
+            Descubre un paraíso de manglares, tradiciones ancestrales y naturaleza virgen en el corazón de Manabí.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'tourism:package_builder' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-suitcase-rolling"></i> Planear Viaje
+            </a>
+            <a href="{% url 'tourism:services' %}" class="btn btn-outline btn-lg"
+                style="color: white; border-color: white;">
+                <i class="fas fa-compass"></i> Explorar
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Experiences -->
+<section class="services-highlight">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Experiencias</span>
+            <h2>Lo Mejor de Las Gilces</h2>
+            <p>Actividades diseñadas para conectar con la naturaleza</p>
+        </div>
+
+        <div class="services-grid">
+            <!-- Naturaleza y Aventura -->
+            <div class="highlight-card">
+                <div class="highlight-img"
+                    style="background: linear-gradient(135deg, rgba(5, 150, 105, 0.8), rgba(8, 145, 178, 0.8)), url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800'); background-size: cover; background-position: center;">
+                </div>
+                <div class="highlight-content">
+                    <div
+                        style="color: var(--color-primary); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase;">
+                        <i class="fas fa-leaf"></i> Naturaleza
+                    </div>
+                    <h3>Naturaleza y Aventura</h3>
+                    <p style="color: var(--color-gray-600); font-size: 0.95rem; line-height: 1.5;">Recorridos en lancha
+                        por manglares, senderos ecológicos y observación de aves en su hábitat natural.</p>
+                    <div class="highlight-footer">
+                        <a href="{% url 'tourism:services' %}?category=tours-y-actividades"
+                            style="color: var(--color-primary); font-weight: 600; font-size: 0.9rem;">
+                            Explorar <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cultura y Comunidad -->
+            <div class="highlight-card">
+                <div class="highlight-img"
+                    style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.7), rgba(217, 119, 6, 0.7)), url('https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800'); background-size: cover; background-position: center;">
+                </div>
+                <div class="highlight-content">
+                    <div
+                        style="color: var(--color-primary); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase;">
+                        <i class="fas fa-users"></i> Cultura
+                    </div>
+                    <h3>Cultura y Comunidad</h3>
+                    <p style="color: var(--color-gray-600); font-size: 0.95rem; line-height: 1.5;">Experiencias
+                        auténticas con la comunidad local, artesanías tradicionales y tradiciones ancestrales.</p>
+                    <div class="highlight-footer">
+                        <a href="{% url 'tourism:services' %}?category=tours-y-actividades"
+                            style="color: var(--color-primary); font-weight: 600; font-size: 0.9rem;">
+                            Descubrir <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gastronomía Local -->
+            <div class="highlight-card">
+                <div class="highlight-img"
+                    style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.7), rgba(220, 38, 38, 0.7)), url('https://images.unsplash.com/photo-1559847844-5315695dadae?w=800'); background-size: cover; background-position: center;">
+                </div>
+                <div class="highlight-content">
+                    <div
+                        style="color: var(--color-primary); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase;">
+                        <i class="fas fa-utensils"></i> Gastronomía
+                    </div>
+                    <h3>Gastronomía Local</h3>
+                    <p style="color: var(--color-gray-600); font-size: 0.95rem; line-height: 1.5;">Disfruta de platos
+                        tradicionales de mariscos: viches, ceviches y delicias de la costa manabita.</p>
+                    <div class="highlight-footer">
+                        <a href="{% url 'tourism:services' %}?category=gastronomia"
+                            style="color: var(--color-primary); font-weight: 600; font-size: 0.9rem;">
+                            Ver menú <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem;">
+            <a href="{% url 'tourism:services' %}" class="btn btn-outline">Ver todas las actividades</a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Banner -->
+<section class="cta-banner">
+    <div class="cta-content-wrapper">
+        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Tu Viaje, A Tu Manera</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9;">
+            Personaliza cada detalle de tu visita. Elige actividades, hospedaje y comida para crear un paquete único.
+        </p>
+        <a href="{% url 'tourism:package_builder' %}" class="btn btn-white btn-lg"
+            style="color: var(--color-ocean-dark);">
+            <i class="fas fa-magic"></i> Armar Mi Paquete Ahora
+        </a>
+    </div>
+</section>
+
+<!-- Gallery Section (Swiper) -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Galería</span>
+            <h2>Momentos Inolvidables</h2>
+            <p>Un vistazo a la magia que te espera</p>
+        </div>
+
+        <!-- Swiper -->
+        <div class="swiper gallery-slider">
+            <div class="swiper-wrapper">
+                {% for item in gallery_items %}
+                <div class="swiper-slide gallery-slide">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                    <div class="gallery-overlay">
+                        <h4>{{ item.title }}</h4>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Section -->
+{% if latest_posts %}
+<section class="section" style="background: var(--color-gray-50);">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Blog</span>
+            <h2>Novedades</h2>
+        </div>
+
+        <div class="blog-simple-grid">
+            {% for post in latest_posts %}
+            <article class="blog-simple-card">
+                {% if post.image %}
+                <div class="blog-simple-img">
+                    <img src="{{ post.image.url }}" alt="{{ post.title }}">
+                </div>
+                {% endif %}
+                <div class="blog-simple-content">
+                    <span class="blog-date">{{ post.published_date|date:"d M Y" }}</span>
+                    <h3 class="blog-title">
+                        <a href="{% url 'tourism:blog_detail' post.slug %}">{{ post.title }}</a>
+                    </h3>
+                    <a href="{% url 'tourism:blog_detail' post.slug %}"
+                        style="color: var(--color-primary); font-weight: 500; font-size: 0.9rem;">
+                        Leer artículo
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Final CTA -->
+<section class="section">
+    <div class="container" style="text-align: center; max-width: 600px;">
+        <h2 style="margin-bottom: 1rem;">¿Tienes preguntas?</h2>
+        <p style="color: var(--color-gray-600); margin-bottom: 2rem;">
+            Estamos aquí para ayudarte a planificar tu visita perfecta. Contáctanos por WhatsApp o correo.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="https://wa.me/593123456789" class="btn btn-success">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+            <a href="{% url 'tourism:contact' %}" class="btn btn-primary">
+                <i class="fas fa-envelope"></i> Contacto
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var swiper = new Swiper(".gallery-slider", {
+            effect: "coverflow",
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: "auto",
+            coverflowEffect: {
+                rotate: 0,
+                stretch: 0,
+                depth: 100,
+                modifier: 2.5,
+                slideShadows: true,
+            },
+            loop: true,
+            autoplay: {
+                delay: 3000,
+                disableOnInteraction: false,
+            },
+            pagination: {
+                el: ".swiper-pagination",
+                clickable: true,
+            },
+            navigation: {
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev",
+            },
+            initialSlide: 1,
+        });
+    });
+</script>
+{% endblock %}

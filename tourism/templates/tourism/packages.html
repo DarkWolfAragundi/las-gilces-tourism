@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Paquetes - Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Paquetes Turísticos</h1>
+        <p>Paquetes completos diseñados para tu mejor experiencia</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="packages-grid">
+            {% for package in packages %}
+            <div class="package-card">
+                {% if package.image %}
+                <div class="package-image">
+                    <img src="{{ package.image.url }}" alt="{{ package.name }}">
+                </div>
+                {% endif %}
+                <div class="package-content">
+                    <h3>{{ package.name }}</h3>
+                    <p>{{ package.description|truncatewords:20 }}</p>
+
+                    <div class="package-details">
+                        <div class="package-detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ package.days }} día{{ package.days|pluralize }} / {{ package.nights }} noche{{
+                                package.nights|pluralize }}</span>
+                        </div>
+                        <div class="package-detail-item">
+                            <i class="fas fa-list"></i>
+                            <span>{{ package.services.count }} servicio{{ package.services.count|pluralize }}</span>
+                        </div>
+                    </div>
+
+                    <div class="package-footer">
+                        <div class="package-price">
+                            <span class="price-label">Desde</span>
+                            <span class="price-value">${{ package.price }}</span>
+                        </div>
+                        <a href="{% url 'tourism:package_detail' package.slug %}" class="btn btn-primary">Ver
+                            Detalles</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <p>No hay paquetes disponibles aún.</p>
+                <p>Mientras tanto, puedes <a href="{% url 'tourism:package_builder' %}">armar tu propio paquete</a>.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .packages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .package-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .package-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .package-image {
+        height: 220px;
+        overflow: hidden;
+    }
+
+    .package-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+
+    .package-card:hover .package-image img {
+        transform: scale(1.1);
+    }
+
+    .package-content {
+        padding: 1.5rem;
+    }
+
+    .package-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+        padding: 1rem;
+        background: var(--color-gray-50);
+        border-radius: var(--radius-md);
+    }
+
+    .package-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--color-gray-700);
+    }
+
+    .package-detail-item i {
+        color: var(--color-primary);
+    }
+
+    .package-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-gray-200);
+    }
+
+    .package-price {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .package-price .price-label {
+        font-size: 0.875rem;
+        color: var(--color-gray-500);
+    }
+
+    .package-price .price-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--color-primary);
+    }
+</style>
+{% endblock %}

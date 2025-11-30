@@ -1,0 +1,20 @@
+Hola {{ booking.first_name }},
+
+Gracias por reservar con {{ site_name }}. Tu reserva ha sido recibida y confirmada.
+
+DETALLES DE LA RESERVA
+----------------------
+ID de Reserva: #{{ booking.booking_id }}
+Fecha de Inicio: {{ booking.start_date|date:"d/m/Y" }}
+{% if booking.end_date %}Fecha de Fin: {{ booking.end_date|date:"d/m/Y" }}{% endif %}
+Participantes: {{ booking.adults }} adultos, {{ booking.children }} niños
+Total a Pagar: ${{ booking.total_price }}
+
+INSTRUCCIONES DE PAGO
+---------------------
+Por favor realiza el pago al llegar a nuestras instalaciones o mediante transferencia bancaria previa.
+
+Adjunto encontrarás tu boleto electrónico con código QR. Por favor preséntalo al llegar.
+
+Saludos cordiales,
+El equipo de {{ site_name }}

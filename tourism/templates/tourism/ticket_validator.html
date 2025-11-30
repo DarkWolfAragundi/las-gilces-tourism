@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Validador de Boletos - Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Validador de Boletos</h1>
+        <p>Escanea o ingresa el código QR del boleto</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="validator-content">
+            <div class="validator-form">
+                <div class="card">
+                    <h2>Validar Código QR</h2>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="form-group">
+                            {{ form.qr_data.label_tag }}
+                            {{ form.qr_data }}
+                            {% if form.qr_data.help_text %}
+                            <small class="form-text">{{ form.qr_data.help_text }}</small>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-qrcode"></i>
+                            Validar Boleto
+                        </button>
+                    </form>
+
+                    <div class="validator-note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Esta herramienta es para uso exclusivo del personal de Las Gilces</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if ticket or error_message %}
+            <div class="validator-result">
+                {% if error_message %}
+                <div class="card card-error">
+                    <div class="result-icon error">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <h2>Error de Validación</h2>
+                    <p>{{ error_message }}</p>
+                </div>
+                {% elif ticket %}
+                <div class="card card-success">
+                    <div class="result-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Boleto Válido</h2>
+
+                    <div class="ticket-info">
+                        <div class="info-row">
+                            <span class="label">Número de Boleto:</span>
+                            <span class="value">{{ ticket.ticket_number }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Cliente:</span>
+                            <span class="value">{{ ticket.booking.get_full_name }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Email:</span>
+                            <span class="value">{{ ticket.booking.email }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Teléfono:</span>
+                            <span class="value">{{ ticket.booking.phone }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Fecha:</span>
+                            <span class="value">{{ ticket.booking.start_date|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Participantes:</span>
+                            <span class="value">{{ ticket.booking.adults }} adultos, {{ ticket.booking.children }}
+                                niños</span>
+                        </div>
+                        <div class="info-row total">
+                            <span class="label">Total Pagado:</span>
+                            <span class="value">${{ ticket.booking.total_price }}</span>
+                        </div>
+                    </div>
+
+                    <h3>Servicios Incluidos</h3>
+                    <ul class="services-included">
+                        {% for service in ticket.booking.custom_services.all %}
+                        <li><i class="fas fa-check"></i> {{ service.name }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if ticket.is_validated %}
+                    <div class="validation-status validated">
+                        <i class="fas fa-check-double"></i>
+                        Validado el {{ ticket.validated_at|date:"d/m/Y H:i" }}
+                    </div>
+                    {% else %}
+                    <div class="validation-status pending">
+                        <i class="fas fa-clock"></i>
+                        Boleto validado exitosamente
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

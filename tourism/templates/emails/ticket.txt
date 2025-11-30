@@ -1,0 +1,14 @@
+Hola {{ booking.first_name }},
+
+Aquí tienes tu boleto para tu visita a {{ site_name }}.
+
+BOLETO #{{ ticket.ticket_number }}
+--------------------------------
+Fecha: {{ booking.start_date|date:"d/m/Y" }}
+Visitantes: {{ booking.adults }} Adultos, {{ booking.children }} Niños
+
+El código QR se encuentra adjunto a este correo como una imagen.
+Por favor presenta el código QR al llegar para validar tu entrada.
+
+Saludos cordiales,
+El equipo de {{ site_name }}

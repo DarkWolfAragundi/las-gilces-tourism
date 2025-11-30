@@ -1,0 +1,1006 @@
+{% extends 'base.html' %}
+
+{% block title %}Arma Tu Paquete - Las Gilces{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --gradient-primary: linear-gradient(135deg, #0891B2 0%, #059669 100%);
+        --gradient-card: linear-gradient(135deg, rgba(8, 145, 178, 0.05), rgba(5, 150, 105, 0.05));
+        --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+    }
+
+    .page-header {
+        background: var(--gradient-primary);
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,101.3C1248,85,1344,75,1392,69.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+        background-size: cover;
+        opacity: 0.3;
+    }
+
+    .page-header h1 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-header p {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 1.125rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .package-builder {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+        .package-builder {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .builder-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .builder-section {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        animation: slideInUp 0.5s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .builder-section h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--color-gray-900);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .builder-section h2 .step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-primary);
+        color: white;
+        border-radius: 50%;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    /* Category Pills */
+    .category-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .category-pill {
+        padding: 0.65rem 1.25rem;
+        border-radius: 2rem;
+        border: 2px solid var(--color-gray-200);
+        background: white;
+        color: var(--color-gray-700);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .category-pill:hover {
+        border-color: var(--color-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .category-pill.active {
+        background: var(--gradient-primary);
+        border-color: transparent;
+        color: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    .category-pill .count {
+        background: rgba(0, 0, 0, 0.1);
+        padding: 0.125rem 0.5rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+    }
+
+    /* Service Cards */
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .service-card {
+        position: relative;
+        background: white;
+        border: 2px solid var(--color-gray-200);
+        border-radius: 1rem;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .service-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--color-primary);
+    }
+
+    .service-card.selected {
+        border-color: var(--color-primary);
+        border-width: 3px;
+        background: var(--gradient-card);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .service-card.selected::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-primary);
+    }
+
+    .service-card .check-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 32px;
+        height: 32px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        opacity: 0;
+        transform: scale(0);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 2;
+    }
+
+    .service-card.selected .check-badge {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .service-image {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #E0F7FA 0%, #B2EBF2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: var(--color-gray-300);
+    }
+
+    .service-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .service-content {
+        padding: 1.25rem;
+    }
+
+    .service-content h3 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--color-gray-900);
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .service-content p {
+        font-size: 0.875rem;
+        color: var(--color-gray-600);
+        margin-bottom: 1rem;
+        line-height: 1.6;
+    }
+
+    .service-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--color-gray-100);
+    }
+
+    .service-price {
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .service-duration {
+        font-size: 0.875rem;
+        color: var(--color-gray-500);
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* Quantity Counter for Gastronomy */
+    .quantity-counter {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--color-gray-200);
+    }
+
+    .service-card.selected .quantity-counter {
+        display: flex;
+    }
+
+    .quantity-counter label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--color-gray-700);
+    }
+
+    .quantity-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid var(--color-primary);
+        background: white;
+        color: var(--color-primary);
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 700;
+    }
+
+    .quantity-btn:hover:not(:disabled) {
+        background: var(--gradient-primary);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .quantity-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+    .quantity-display {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--color-gray-900);
+        min-width: 40px;
+        text-align: center;
+    }
+
+    /* Participant Controls */
+    .participants-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .participant-control {
+        background: var(--gradient-card);
+        border: 2px solid var(--color-gray-200);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .participant-control:hover {
+        border-color: var(--color-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .participant-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .participant-control label {
+        display: block;
+        font-weight: 700;
+        font-size: 1.125rem;
+        color: var(--color-gray-900);
+        margin-bottom: 0.5rem;
+    }
+
+    .participant-control small {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--color-gray-500);
+        margin-bottom: 1rem;
+    }
+
+    .counter-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .counter-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 2px solid var(--color-primary);
+        background: white;
+        color: var(--color-primary);
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 700;
+    }
+
+    .counter-btn:hover:not(:disabled) {
+        background: var(--gradient-primary);
+        color: white;
+        transform: scale(1.1);
+        box-shadow: var(--shadow-md);
+    }
+
+    .counter-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+    .counter-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--color-gray-900);
+        min-width: 60px;
+        text-align: center;
+    }
+
+    /* Summary Sidebar - STICKY POSITIONING */
+    .builder-summary {
+        position: sticky;
+        top: 2rem;
+        height: fit-content;
+    }
+
+    .summary-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 1.25rem;
+        padding: 2rem;
+        box-shadow: var(--shadow-xl);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        animation: slideInRight 0.5s ease-out;
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .summary-card h3 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--color-gray-900);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .summary-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .summary-section h4 {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--color-gray-600);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.75rem;
+    }
+
+    .selected-service-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem;
+        background: var(--gradient-card);
+        border-radius: 0.5rem;
+        margin-bottom: 0.5rem;
+        animation: slideInLeft 0.3s ease-out;
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .selected-service-info {
+        flex: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .selected-service-info strong {
+        font-size: 0.9rem;
+        color: var(--color-gray-900);
+        font-weight: 600;
+    }
+
+    .selected-service-info .quantity-badge {
+        background: var(--color-primary);
+        color: white;
+        padding: 0.125rem 0.5rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-left: 0.5rem;
+    }
+
+    .selected-service-info span {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--color-primary);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--color-gray-400);
+        font-style: italic;
+    }
+
+    .summary-participants {
+        background: var(--gradient-card);
+        padding: 1rem;
+        border-radius: 0.75rem;
+        display: flex;
+        justify-content: space-around;
+        font-size: 0.9rem;
+        color: var(--color-gray-700);
+    }
+
+    .summary-participants strong {
+        color: var(--color-gray-900);
+        font-size: 1.25rem;
+    }
+
+    .summary-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--color-gray-200), transparent);
+        margin: 1.5rem 0;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    .total-price {
+        font-size: 2rem;
+        font-weight: 900;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .btn-reserve {
+        width: 100%;
+        padding: 1rem;
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        border-radius: 0.75rem;
+        font-size: 1.125rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-reserve::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-reserve:hover:not(:disabled)::before {
+        left: 100%;
+    }
+
+    .btn-reserve:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-reserve:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .summary-note {
+        font-size: 0.75rem;
+        color: var(--color-gray-500);
+        text-align: center;
+        margin-top: 1rem;
+        font-style: italic;
+    }
+
+    /* Hidden input */
+    input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>🎒 Arma Tu Paquete Personalizado</h1>
+        <p>Selecciona las actividades que deseas y crea tu experiencia ideal en Las Gilces</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <form method="post" action="{% url 'tourism:package_builder' %}" id="packageForm">
+            {% csrf_token %}
+
+            <div class="package-builder">
+                <!-- Main Content -->
+                <div class="builder-main">
+                    <!-- Services Selection -->
+                    <div class="builder-section">
+                        <h2>
+                            <span class="step-number">1</span>
+                            Selecciona Experiencias
+                        </h2>
+
+                        <!-- Category Filters -->
+                        <div class="category-filters">
+                            <div class="category-pill active" data-category="all">
+                                <i class="fas fa-th"></i>
+                                <span>Todos</span>
+                                <span class="count">{{ services|length }}</span>
+                            </div>
+                            {% for category in categories %}
+                            <div class="category-pill" data-category="{{ category.slug }}">
+                                <i class="{{ category.icon }}"></i>
+                                <span>{{ category.name }}</span>
+                                <span class="count">{{ category.services.count }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Services Grid -->
+                        <div class="services-grid">
+                            {% for service in services %}
+                            <div class="service-card" data-service-id="{{ service.id }}"
+                                data-category="{{ service.category.slug }}">
+                                <input type="checkbox" name="services" value="{{ service.id }}"
+                                    data-price="{{ service.price }}" data-name="{{ service.name }}"
+                                    data-category="{{ service.category.slug }}"
+                                    data-image="{% if service.image %}{{ service.image.url }}{% endif %}"
+                                    id="service-{{ service.id }}">
+
+                                <div class="check-badge">
+                                    <i class="fas fa-check"></i>
+                                </div>
+
+                                <div class="service-image">
+                                    {% if service.image %}
+                                    <img src="{{ service.image.url }}" alt="{{ service.name }}">
+                                    {% else %}
+                                    <i class="fas fa-image"></i>
+                                    {% endif %}
+                                </div>
+
+                                <div class="service-content">
+                                    <h3>{{ service.name }}</h3>
+                                    <p>{{ service.short_description|truncatewords:12 }}</p>
+                                    <div class="service-footer">
+                                        <div class="service-price">${{ service.price }}</div>
+                                        {% if service.duration %}
+                                        <div class="service-duration">
+                                            <i class="fas fa-clock"></i>
+                                            {{ service.duration }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Quantity Counter for Gastronomy -->
+                                    {% if service.category.slug == 'gastronomia' %}
+                                    <div class="quantity-counter">
+                                        <label>Cantidad:</label>
+                                        <button type="button" class="quantity-btn" data-action="decrease"
+                                            data-service-id="{{ service.id }}">−</button>
+                                        <div class="quantity-display" id="quantity-{{ service.id }}">1</div>
+                                        <button type="button" class="quantity-btn" data-action="increase"
+                                            data-service-id="{{ service.id }}">+</button>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Participants -->
+                    <div class="builder-section">
+                        <h2>
+                            <span class="step-number">2</span>
+                            Número de Participantes
+                        </h2>
+
+                        <div class="participants-grid">
+                            <div class="participant-control">
+                                <div class="participant-icon">👨‍👩‍👧‍👦</div>
+                                <label>Adultos</label>
+                                <small>Mayores de 12 años</small>
+                                <div class="counter-wrapper">
+                                    <button type="button" class="counter-btn" data-action="decrease"
+                                        data-target="adults">−</button>
+                                    <div class="counter-value" id="adultsDisplay">1</div>
+                                    <button type="button" class="counter-btn" data-action="increase"
+                                        data-target="adults">+</button>
+                                </div>
+                                <input type="hidden" id="adults" name="adults" value="1">
+                            </div>
+
+                            <div class="participant-control">
+                                <div class="participant-icon">👶</div>
+                                <label>Niños</label>
+                                <small>3-12 años (50% desc. en tours)</small>
+                                <div class="counter-wrapper">
+                                    <button type="button" class="counter-btn" data-action="decrease"
+                                        data-target="children">−</button>
+                                    <div class="counter-value" id="childrenDisplay">0</div>
+                                    <button type="button" class="counter-btn" data-action="increase"
+                                        data-target="children">+</button>
+                                </div>
+                                <input type="hidden" id="children" name="children" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Sidebar -->
+                <div class="builder-summary">
+                    <div class="summary-card">
+                        <h3>
+                            <i class="fas fa-shopping-bag"></i>
+                            Tu Paquete
+                        </h3>
+
+                        <div class="summary-section">
+                            <h4>Experiencias Seleccionadas</h4>
+                            <div id="selectedServicesList">
+                                <div class="empty-state">
+                                    <i class="fas fa-hand-point-left"></i>
+                                    <p>Selecciona experiencias para comenzar</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="summary-section">
+                            <h4>Participantes</h4>
+                            <div class="summary-participants">
+                                <div>
+                                    <strong id="adultsCount">1</strong>
+                                    <div>Adultos</div>
+                                </div>
+                                <div>
+                                    <strong id="childrenCount">0</strong>
+                                    <div>Niños</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-total">
+                            <span>Total Estimado:</span>
+                            <span class="total-price" id="totalPrice">$0.00</span>
+                        </div>
+
+                        <button type="submit" class="btn-reserve" id="continueBtn" disabled>
+                            <i class="fas fa-arrow-right"></i> Continuar a Reserva
+                        </button>
+
+                        <p class="summary-note">
+                            <i class="fas fa-info-circle"></i>
+                            Los precios son estimados
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('packageForm');
+        const serviceCards = document.querySelectorAll('.service-card');
+        const categoryPills = document.querySelectorAll('.category-pill');
+        const counterBtns = document.querySelectorAll('.counter-btn');
+        const quantityBtns = document.querySelectorAll('.quantity-btn');
+        const continueBtn = document.getElementById('continueBtn');
+        const totalPriceEl = document.getElementById('totalPrice');
+        const selectedListEl = document.getElementById('selectedServicesList');
+
+        let selectedServices = new Set();
+        let serviceQuantities = {};
+        let adults = 1;
+        let children = 0;
+
+        // Service Card Selection
+        serviceCards.forEach(card => {
+            card.addEventListener('click', function (e) {
+                if (e.target.closest('.counter-btn') || e.target.closest('.quantity-btn')) return;
+
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                const serviceId = this.dataset.serviceId;
+
+                checkbox.checked = !checkbox.checked;
+                this.classList.toggle('selected', checkbox.checked);
+
+                if (checkbox.checked && checkbox.dataset.category === 'gastronomia') {
+                    if (!serviceQuantities[serviceId]) {
+                        serviceQuantities[serviceId] = 1;
+                    }
+                } else if (!checkbox.checked) {
+                    delete serviceQuantities[serviceId];
+                }
+
+                updateSelectedServices();
+                updateTotal();
+            });
+        });
+
+        // Quantity Buttons for Gastronomy
+        quantityBtns.forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const action = this.dataset.action;
+                const serviceId = this.dataset.serviceId;
+                const display = document.getElementById('quantity-' + serviceId);
+
+                let quantity = serviceQuantities[serviceId] || 1;
+
+                if (action === 'increase') {
+                    quantity++;
+                } else if (action === 'decrease' && quantity > 1) {
+                    quantity--;
+                }
+
+                serviceQuantities[serviceId] = quantity;
+                display.textContent = quantity;
+
+                updateSelectedServices();
+                updateTotal();
+            });
+        });
+
+        // Category Filtering
+        categoryPills.forEach(pill => {
+            pill.addEventListener('click', function () {
+                categoryPills.forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+
+                const category = this.dataset.category;
+
+                serviceCards.forEach(card => {
+                    if (category === 'all' || card.dataset.category === category) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Counter Buttons for Participants
+        counterBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const action = this.dataset.action;
+                const target = this.dataset.target;
+                const input = document.getElementById(target);
+                const display = document.getElementById(target + 'Display');
+                const countEl = document.getElementById(target + 'Count');
+
+                let value = parseInt(input.value);
+
+                if (action === 'increase') {
+                    value++;
+                } else if (action === 'decrease' && value > (target === 'adults' ? 1 : 0)) {
+                    value--;
+                }
+
+                input.value = value;
+                display.textContent = value;
+                countEl.textContent = value;
+
+                if (target === 'adults') adults = value;
+                if (target === 'children') children = value;
+
+                updateCounterButtons();
+                updateTotal();
+            });
+        });
+
+        function updateCounterButtons() {
+            counterBtns.forEach(btn => {
+                const target = btn.dataset.target;
+                const input = document.getElementById(target);
+                const value = parseInt(input.value);
+                const minValue = target === 'adults' ? 1 : 0;
+
+                if (btn.dataset.action === 'decrease') {
+                    btn.disabled = value <= minValue;
+                }
+            });
+        }
+
+        function updateSelectedServices() {
+            selectedServices.clear();
+            selectedListEl.innerHTML = '';
+
+            const checkedBoxes = document.querySelectorAll('input[name="services"]:checked');
+
+            if (checkedBoxes.length === 0) {
+                selectedListEl.innerHTML = '<div class="empty-state"><i class="fas fa-hand-point-left"></i><p>Selecciona experiencias para comenzar</p></div>';
+                continueBtn.disabled = true;
+                return;
+            }
+
+            checkedBoxes.forEach(checkbox => {
+                const name = checkbox.dataset.name;
+                const price = parseFloat(checkbox.dataset.price);
+                const serviceId = checkbox.value;
+                const category = checkbox.dataset.category;
+                const quantity = serviceQuantities[serviceId] || 1;
+
+                selectedServices.add(serviceId);
+
+                const item = document.createElement('div');
+                item.className = 'selected-service-item';
+
+                const quantityBadge = category === 'gastronomia' && quantity > 1
+                    ? '<span class="quantity-badge">x' + quantity + '</span>'
+                    : '';
+
+                const itemPrice = category === 'gastronomia' ? price * quantity : price;
+
+                item.innerHTML = '<div class="selected-service-info"><strong>' + name + quantityBadge + '</strong><span>$' + itemPrice.toFixed(2) + '</span></div>';
+                selectedListEl.appendChild(item);
+            });
+
+            continueBtn.disabled = false;
+        }
+
+        function updateTotal() {
+            let total = 0;
+
+            document.querySelectorAll('input[name="services"]:checked').forEach(checkbox => {
+                const price = parseFloat(checkbox.dataset.price);
+                const category = checkbox.dataset.category;
+                const serviceId = checkbox.value;
+                const quantity = serviceQuantities[serviceId] || 1;
+
+                if (category === 'gastronomia') {
+                    total += price * quantity;
+                } else {
+                    total += price * adults + (price * children * 0.5);
+                }
+            });
+
+            totalPriceEl.textContent = '$' + total.toFixed(2);
+        }
+
+        updateCounterButtons();
+    });
+</script>
+{% endblock %}

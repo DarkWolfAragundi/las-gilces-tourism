@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog - Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Blog y Noticias</h1>
+        <p>Mantente informado sobre eventos, festividades y novedades de Las Gilces</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="blog-grid">
+            {% for post in posts %}
+            <article class="blog-card">
+                {% if post.image %}
+                <div class="blog-image">
+                    <img src="{{ post.image.url }}" alt="{{ post.title }}">
+                </div>
+                {% endif %}
+                <div class="blog-content">
+                    <div class="blog-meta">
+                        <span class="blog-date">
+                            <i class="fas fa-calendar"></i>
+                            {{ post.published_date|date:"d M Y" }}
+                        </span>
+                        {% if post.author %}
+                        <span class="blog-author">
+                            <i class="fas fa-user"></i>
+                            {{ post.author.get_full_name|default:post.author.username }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h3><a href="{% url 'tourism:blog_detail' post.slug %}">{{ post.title }}</a></h3>
+                    <p>{{ post.excerpt }}</p>
+                    <a href="{% url 'tourism:blog_detail' post.slug %}" class="read-more">
+                        Leer más <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-newspaper"></i>
+                <p>No hay publicaciones de blog aún.</p>
+                <p>Agrega contenido desde el panel de administración.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if posts.has_other_pages %}
+        <div class="pagination">
+            {% if posts.has_previous %}
+            <a href="?page={{ posts.previous_page_number }}" class="btn btn-outline">Anterior</a>
+            {% endif %}
+
+            <span class="pagination-info">Página {{ posts.number }} de {{ posts.paginator.num_pages }}</span>
+
+            {% if posts.has_next %}
+            <a href="?page={{ posts.next_page_number }}" class="btn btn-outline">Siguiente</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .blog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .read-more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--color-primary);
+        font-weight: 600;
+        transition: gap 0.3s;
+    }
+
+    .read-more:hover {
+        gap: 0.75rem;
+    }
+
+    .blog-meta {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .blog-date,
+    .blog-author {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--color-gray-500);
+    }
+</style>
+{% endblock %}

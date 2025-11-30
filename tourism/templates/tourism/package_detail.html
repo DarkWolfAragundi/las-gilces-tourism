@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ package.name }} - Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>{{ package.name }}</h1>
+        <p>{{ package.days }} día{{ package.days|pluralize }} / {{ package.nights }} noche{{ package.nights|pluralize }}
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="package-detail-grid">
+            <div class="package-detail-main">
+                {% if package.image %}
+                <img src="{{ package.image.url }}" alt="{{ package.name }}" class="package-main-image">
+                {% endif %}
+
+                <div class="package-description">
+                    <h2>Descripción del Paquete</h2>
+                    {{ package.description|linebreaks }}
+                </div>
+
+                <div class="package-services">
+                    <h2>Servicios Incluidos</h2>
+                    <div class="services-included-grid">
+                        {% for service in package.services.all %}
+                        <div class="service-included-item">
+                            {% if service.image %}
+                            <img src="{{ service.image.url }}" alt="{{ service.name }}">
+                            {% endif %}
+                            <div class="service-included-content">
+                                <h4>{{ service.name }}</h4>
+                                <p>{{ service.short_description }}</p>
+                                <span class="service-price">${{ service.price }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="package-cta">
+                    <a href="{% url 'tourism:booking_create' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-shopping-cart"></i>
+                        Reservar Este Paquete
+                    </a>
+                </div>
+            </div>
+
+            <aside class="package-detail-sidebar">
+                <div class="card package-info-card">
+                    <h3>Información del Paquete</h3>
+                    <div class="info-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <div>
+                            <label>Precio Base</label>
+                            <strong>${{ package.price }}</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-calendar"></i>
+                        <div>
+                            <label>Duración</label>
+                            <strong>{{ package.days }}D / {{ package.nights }}N</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-list"></i>
+                        <div>
+                            <label>Servicios</label>
+                            <strong>{{ total_services }} incluidos</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>¿Prefieres personalizar?</h3>
+                    <p>Crea tu propio paquete seleccionando los servicios que prefieras</p>
+                    <a href="{% url 'tourism:package_builder' %}" class="btn btn-outline btn-block">Armar Mi Paquete</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .package-detail-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 3rem;
+        margin-top: 2rem;
+    }
+
+    .package-main-image {
+        width: 100%;
+        border-radius: var(--radius-xl);
+        margin-bottom: 2rem;
+    }
+
+    .package-description {
+        margin-bottom: 3rem;
+    }
+
+    .package-services {
+        margin-bottom: 3rem;
+    }
+
+    .services-included-grid {
+        display: grid;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .service-included-item {
+        display: flex;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background: var(--color-gray-50);
+        border-radius: var(--radius-lg);
+        border: 2px solid var(--color-gray-200);
+        transition: border-color 0.3s;
+    }
+
+    .service-included-item:hover {
+        border-color: var(--color-primary);
+    }
+
+    .service-included-item img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: var(--radius-md);
+    }
+
+    .service-included-content h4 {
+        margin-bottom: 0.5rem;
+        color: var(--color-gray-900);
+    }
+
+    .service-included-content p {
+        color: var(--color-gray-600);
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .service-price {
+        display: inline-block;
+        font-weight: 700;
+        color: var(--color-primary);
+    }
+
+    .package-cta {
+        padding: 2rem;
+        background: linear-gradient(135deg, var(--color-ocean), var(--color-mangrove));
+        border-radius: var(--radius-lg);
+        text-align: center;
+    }
+
+    .package-detail-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    .package-info-card {
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .package-detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .service-included-item {
+            flex-direction: column;
+        }
+
+        .service-included-item img {
+            width: 100%;
+            height: 200px;
+        }
+
+        .package-detail-sidebar {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}

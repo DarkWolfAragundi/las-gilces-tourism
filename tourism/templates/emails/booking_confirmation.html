@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: #0891b2;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .content {
+            background-color: #f9fafb;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .details {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #0891b2;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>¡Reserva Confirmada!</h1>
+        </div>
+        <div class="content">
+            <p>Hola {{ booking.first_name }},</p>
+            <p>Gracias por reservar con <strong>{{ site_name }}</strong>. Tu reserva ha sido recibida y confirmada.</p>
+
+            <div class="details">
+                <h3>Detalles de la Reserva</h3>
+                <p><strong>ID de Reserva:</strong> #{{ booking.booking_id }}</p>
+                <p><strong>Fecha de Inicio:</strong> {{ booking.start_date|date:"d/m/Y" }}</p>
+                {% if booking.end_date %}
+                <p><strong>Fecha de Fin:</strong> {{ booking.end_date|date:"d/m/Y" }}</p>
+                {% endif %}
+                <p><strong>Participantes:</strong> {{ booking.adults }} adultos, {{ booking.children }} niños</p>
+                <p><strong>Total a Pagar:</strong> ${{ booking.total_price }}</p>
+            </div>
+
+            <p><strong>Instrucciones de Pago:</strong></p>
+            <p>Por favor realiza el pago al llegar a nuestras instalaciones o mediante transferencia bancaria previa.
+            </p>
+
+            <p>Adjunto encontrarás tu boleto electrónico con código QR. Por favor preséntalo al llegar.</p>
+        </div>
+        <div class="footer">
+            <p>&copy; {% now "Y" %} {{ site_name }}. Todos los derechos reservados.</p>
+            <p>Este es un correo automático, por favor no respondas a esta dirección.</p>
+        </div>
+    </div>
+</body>
+
+</html>

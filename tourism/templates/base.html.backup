@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="{% block meta_description %}Las Gilces - Turismo Comunitario entre río y mar. Descubre la naturaleza, cultura y experiencias únicas en la desembocadura del río Portoviejo.{% endblock %}">
+    <meta name="keywords" content="turismo comunitario, Las Gilces, Ecuador, Portoviejo, manglar, ecoturismo">
+    <meta name="author" content="Las Gilces Turismo Comunitario">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{% block og_title %}Las Gilces - Turismo Comunitario{% endblock %}">
+    <meta property="og:description"
+        content="{% block og_description %}Descubre turismo comunitario entre río y mar{% endblock %}">
+    <meta property="og:type" content="website">
+
+    <title>{% block title %}Las Gilces - Turismo Comunitario{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/static/images/favicon.png">
+    <link rel="shortcut icon" type="image/png" href="/static/images/favicon.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link <div class="container">
+    <div class="nav-wrapper">
+        <a href="{% url 'tourism:home' %}" class="logo">
+            <i class="fas fa-leaf"></i>
+            <span>Las Gilces</span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="nav-menu" id="navMenu">
+            <a href="{% url 'tourism:home' %}" class="nav-link">Inicio</a>
+            <a href="{% url 'tourism:services' %}" class="nav-link">Servicios</a>
+            <a href="{% url 'tourism:package_builder' %}" class="nav-link">Armar Paquete</a>
+            <a href="{% url 'tourism:gallery' %}" class="nav-link">Galería</a>
+            <a href="{% url 'tourism:blog' %}" class="nav-link">Blog</a>
+            <a href="{% url 'tourism:contact' %}" class="nav-link">Contacto</a>
+            <a href="{% url 'tourism:booking_lookup' %}" class="btn btn-primary">Consultar Reservas</a>
+        </div>
+    </div>
+    </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <span>{{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Las Gilces</h3>
+                    <p>Turismo comunitario sostenible en la desembocadura del río Portoviejo. Experiencias auténticas
+                        entre río y mar.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Enlaces Rápidos</h4>
+                    <ul>
+                        <li><a href="{% url 'tourism:services' %}">Servicios</a></li>
+                        <li><a href="{% url 'tourism:package_builder' %}">Armar Paquete</a></li>
+                        <li><a href="{% url 'tourism:gallery' %}">Galería</a></li>
+                        <li><a href="{% url 'tourism:blog' %}">Blog</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> +593 XXX XXX XXX</li>
+                        <li><i class="fas fa-envelope"></i> info@lasgilces.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Portoviejo, Manabí, Ecuador</li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Horario</h4>
+                    <p>Lunes - Domingo<br>7:00 AM - 6:00 PM</p>
+                    <a href="{% url 'tourism:ticket_validator' %}" class="footer-link">Validador de Boletos</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; {{ year|default:2025 }} Las Gilces Turismo Comunitario. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/static/js/main.js"></script>
+    {% block extra_js %}{% endblock %}
+    </body>
+
+</html>

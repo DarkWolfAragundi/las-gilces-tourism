@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Servicios - Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Nuestros Servicios</h1>
+        <p>Descubre todas las experiencias que tenemos para ti</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Category Filter -->
+        <div class="category-filter">
+            <a href="{% url 'tourism:services' %}" class="filter-btn {% if not selected_category %}active{% endif %}">
+                Todos
+            </a>
+            {% for category in categories %}
+            <a href="{% url 'tourism:services' %}?category={{ category.slug }}"
+                class="filter-btn {% if selected_category == category.slug %}active{% endif %}">
+                {{ category.name }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Services Grid -->
+        <div class="services-grid">
+            {% for service in services %}
+            <div class="service-card">
+                {% if service.image %}
+                <div class="service-image">
+                    <img src="{{ service.image.url }}" alt="{{ service.name }}">
+                    <div class="service-overlay">
+                        <a href="{% url 'tourism:service_detail' service.slug %}" class="btn btn-sm btn-white">Ver
+                            Detalles</a>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="service-content">
+                    <div class="service-category">
+                        <i class="fas fa-tag"></i>
+                        {{ service.category.name }}
+                    </div>
+                    <h3>{{ service.name }}</h3>
+                    <p>{{ service.short_description }}</p>
+                    <div class="service-footer">
+                        <div class="service-price">
+                            <span class="price-label">Desde</span>
+                            <span class="price-value">${{ service.price }}</span>
+                        </div>
+                        {% if service.duration %}
+                        <div class="service-duration">
+                            <i class="fas fa-clock"></i>
+                            {{ service.duration }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p>No hay servicios disponibles en esta categoría.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if services.has_other_pages %}
+        <div class="pagination">
+            {% if services.has_previous %}
+            <a href="?page={{ services.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}"
+                class="btn btn-outline">Anterior</a>
+            {% endif %}
+
+            <span class="pagination-info">Página {{ services.number }} de {{ services.paginator.num_pages }}</span>
+
+            {% if services.has_next %}
+            <a href="?page={{ services.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}"
+                class="btn btn-outline">Siguiente</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, var(--color-ocean), var(--color-mangrove));
+        color: white;
+        padding: 6rem 0 4rem;
+        margin-top: 70px;
+        text-align: center;
+    }
+
+    .page-header h1 {
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .category-filter {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1.25rem;
+        border: 2px solid var(--color-gray-300);
+        border-radius: var(--radius-full);
+        color: var(--color-gray-700);
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: white;
+    }
+
+    .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 3rem;
+    }
+
+    .pagination-info {
+        color: var(--color-gray-600);
+        font-weight: 500;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} - Blog Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="blog-meta">
+            <span class="blog-date">
+                <i class="fas fa-calendar"></i>
+                {{ post.published_date|date:"d M Y" }}
+            </span>
+            {% if post.author %}
+            <span class="blog-author">
+                <i class="fas fa-user"></i>
+                {{ post.author.get_full_name|default:post.author.username }}
+            </span>
+            {% endif %}
+        </div>
+        <h1>{{ post.title }}</h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="blog-detail-grid">
+            <article class="blog-detail-content">
+                {% if post.image %}
+                <img src="{{ post.image.url }}" alt="{{ post.title }}" class="featured-image">
+                {% endif %}
+
+                <div class="post-content">
+                    {{ post.content|linebreaks }}
+                </div>
+
+                <div class="post-footer">
+                    <a href="{% url 'tourism:blog' %}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver al Blog
+                    </a>
+                </div>
+            </article>
+
+            <aside class="blog-sidebar">
+                {% if recent_posts %}
+                <div class="card">
+                    <h3>Publicaciones Recientes</h3>
+                    <ul class="recent-posts">
+                        {% for recent in recent_posts %}
+                        <li>
+                            <a href="{% url 'tourism:blog_detail' recent.slug %}">{{ recent.title }}</a>
+                            <span class="post-date">{{ recent.published_date|date:"d M Y" }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="card">
+                    <h3>Contáctanos</h3>
+                    <p>¿Tienes preguntas? Estamos aquí para ayudarte.</p>
+                    <a href="{% url 'tourism:contact' %}" class="btn btn-primary btn-block">Contactar</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .blog-detail-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 3rem;
+        margin-top: 2rem;
+    }
+
+    .featured-image {
+        width: 100%;
+        border-radius: var(--radius-xl);
+        margin-bottom: 2rem;
+    }
+
+    .post-content {
+        font-size: 1.125rem;
+        line-height: 1.8;
+        color: var(--color-gray-700);
+    }
+
+    .post-footer {
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--color-gray-200);
+    }
+
+    .blog-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    .recent-posts {
+        list-style: none;
+        padding: 0;
+    }
+
+    .recent-posts li {
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--color-gray-200);
+    }
+
+    .recent-posts li:last-child {
+        border-bottom: none;
+    }
+
+    .recent-posts a {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .post-date {
+        font-size: 0.875rem;
+        color: var(--color-gray-500);
+    }
+
+    @media (max-width: 768px) {
+        .blog-detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .blog-sidebar {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}

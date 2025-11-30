@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Boleto - Las Gilces</title>
+    <style>
+        .col-center {
+            width: 50%;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .col-right {
+            width: 25%;
+            text-align: center;
+            /* Línea punteada original restaurada */
+            border-left: 2px dashed rgba(0, 100, 0, 0.3);
+        }
+
+        .logo-img {
+            width: 25mm;
+            height: auto;
+        }
+
+        .brand-text {
+            font-size: 9px;
+            font-weight: bold;
+            margin-top: 5px;
+            text-transform: uppercase;
+            color: #006400;
+            letter-spacing: 1px;
+        }
+
+        .main-title {
+            font-size: 12pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #006400;
+            margin-bottom: 8px;
+            border-bottom: 2px solid #006400;
+            padding-bottom: 3px;
+        }
+
+        .info-row {
+            margin-bottom: 6px;
+        }
+
+        .label {
+            font-size: 6pt;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .value {
+            font-size: 10pt;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .qr-image {
+            width: 30mm;
+            height: 30mm;
+            border: 1px solid #006400;
+            background: white;
+            padding: 2px;
+        }
+
+        .ticket-number {
+            font-family: monospace;
+            font-size: 9px;
+            font-weight: bold;
+            color: #006400;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        .security-text {
+            font-size: 5px;
+            color: #006400;
+            opacity: 0.6;
+            text-align: center;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ticket-container">
+        <div class="watermark">LAS GILCES • TURISMO</div>
+
+        <table>
+            <tr>
+                <!-- Left: Logo -->
+                <td class="col-left">
+                    <img src="{{ logo_path }}" class="logo-img">
+                    <div class="brand-text">Las Gilces</div>
+                    <div class="security-text">BOLETO OFICIAL</div>
+                </td>
+
+                <!-- Center: Info -->
+                <td class="col-center">
+                    <div class="main-title">TURISMO COMUNITARIO</div>
+
+                    <div class="info-row">
+                        <div class="label">VISITANTE / GUEST</div>
+                        <div class="value">{{ booking.get_full_name|truncatechars:25 }}</div>
+                    </div>
+
+                    <table>
+                        <tr>
+                            <td>
+                                <div class="label">FECHA / DATE</div>
+                                <div class="value">{{ booking.start_date|date:"d/m/Y" }}</div>
+                            </td>
+                            <td>
+                                <div class="label">PERSONAS / GUESTS</div>
+                                <div class="value">{{ booking.adults }} ADL / {{ booking.children }} NIÑ</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="info-row" style="margin-top: 8px;">
+                        <div class="label">SERVICIO / SERVICE</div>
+                        <div class="value" style="font-size: 9pt;">
+                            {% if booking.package %}
+                            {{ booking.package.name|truncatechars:35 }}
+                            {% elif booking.custom_services.first %}
+                            {{ booking.custom_services.first.name|truncatechars:35 }}
+                            {% else %}
+                            Reserva General
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+
+                <!-- Right: QR -->
+                <td class="col-right">
+                    {% if ticket.qr_code %}
+                    <img src="{{ ticket.qr_code.path }}" class="qr-image">
+                    {% endif %}
+                    <div class="ticket-number">{{ ticket.ticket_number }}</div>
+                    <div class="security-text">VÁLIDO CON QR</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>

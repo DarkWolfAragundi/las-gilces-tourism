@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ service.name }} - Las Gilces{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'tourism:home' %}">Inicio</a> /
+            <a href="{% url 'tourism:services' %}">Servicios</a> /
+            {{ service.name }}
+        </div>
+        <h1>{{ service.name }}</h1>
+        <p>{{ service.category.name }}</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="service-detail-grid">
+            <div class="service-detail-main">
+                {% if service.image %}
+                <img src="{{ service.image.url }}" alt="{{ service.name }}" class="service-main-image">
+                {% endif %}
+
+                {% if service.images.all %}
+                <div class="service-gallery-thumbs">
+                    {% for img in service.images.all %}
+                    <img src="{{ img.image.url }}" alt="{{ img.caption }}">
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="service-description">
+                    <h2>Descripción</h2>
+                    {{ service.description|linebreaks }}
+                </div>
+
+                <div class="service-cta">
+                    <a href="{% url 'tourism:package_builder' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus-circle"></i>
+                        Agregar a Mi Paquete
+                    </a>
+                </div>
+            </div>
+
+            <aside class="service-detail-sidebar">
+                <div class="card service-info-card">
+                    <h3>Información</h3>
+                    <div class="info-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <div>
+                            <label>Precio</label>
+                            <strong>${{ service.price }}</strong>
+                        </div>
+                    </div>
+                    {% if service.duration %}
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <label>Duración</label>
+                            <strong>{{ service.duration }}</strong>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="info-item">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <label>Capacidad</label>
+                            <strong>{{ service.capacity }} personas</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>¿Necesitas ayuda?</h3>
+                    <p>Contáctanos para más información sobre este servicio</p>
+                    <a href="{% url 'tourism:contact' %}" class="btn btn-outline btn-block">Contactar</a>
+                    <a href="https://wa.me/593123456789" class="btn btn-success btn-block">
+                        <i class="fab fa-whatsapp"></i>
+                        WhatsApp
+                    </a>
+                </div>
+            </aside>
+        </div>
+
+        {% if related_services %}
+        <div class="related-services">
+            <h2>Servicios Relacionados</h2>
+            <div class="services-grid">
+                {% for related in related_services %}
+                <div class="service-card">
+                    {% if related.image %}
+                    <div class="service-image">
+                        <img src="{{ related.image.url }}" alt="{{ related.name }}">
+                        <div class="service-overlay">
+                            <a href="{% url 'tourism:service_detail' related.slug %}" class="btn btn-sm btn-white">Ver
+                                Detalles</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="service-content">
+                        <h3>{{ related.name }}</h3>
+                        <p>{{ related.short_description }}</p>
+                        <div class="service-footer">
+                            <div class="service-price">
+                                <span class="price-value">${{ related.price }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .breadcrumb {
+        margin-bottom: 1rem;
+        color: var(--color-gray-500);
+    }
+
+    .breadcrumb a {
+        color: var(--color-gray-600);
+    }
+
+    .service-detail-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 3rem;
+        margin-top: 2rem;
+    }
+
+    .service-main-image {
+        width: 100%;
+        border-radius: var(--radius-xl);
+        margin-bottom: 1.5rem;
+    }
+
+    .service-gallery-thumbs {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .service-gallery-thumbs img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+
+    .service-gallery-thumbs img:hover {
+        transform: scale(1.05);
+    }
+
+    .service-description {
+        margin-bottom: 2rem;
+    }
+
+    .service-cta {
+        padding: 2rem;
+        background: var(--color-gray-50);
+        border-radius: var(--radius-lg);
+        text-align: center;
+    }
+
+    .service-detail-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    .service-info-card {
+        margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--color-gray-200);
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-item i {
+        color: var(--color-primary);
+        font-size: 1.25rem;
+        margin-top: 0.25rem;
+    }
+
+    .info-item label {
+        display: block;
+        font-size: 0.875rem;
+        color: var(--color-gray-500);
+        margin-bottom: 0.25rem;
+    }
+
+    .info-item strong {
+        font-size: 1.125rem;
+        color: var(--color-gray-900);
+    }
+
+    .related-services {
+        margin-top: 4rem;
+    }
+
+    @media (max-width: 768px) {
+        .service-detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .service-detail-sidebar {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}
